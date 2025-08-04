@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cricket Sixer 2.0</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    html, body {
+      height: 100%;
+      background: linear-gradient(#228B22, #32CD32);
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+    }
+    .pitch {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background-image: url('https://titanturf.com.au/wp-content/uploads/2021/08/Cricket-pitch-2-2-1024x1024.jpg');
+      background-size: cover;
+      background-position: center;
+    }
+    .bowler, .batsman {
+      position: absolute;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 60px;
+    }
+    .bowler {
+      top: 5%;
+      left: 50%;
+      z-index: 10;
+    }
+    .batsman {
+      bottom: 10%;
+      left: 50%;
+      z-index: 10;
+      cursor: pointer;
+      font-size: 50px;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .batsman.swing {
+      animation: swingBat 0.4s linear;
+    }
+    @keyframes swingBat {
+      0% { transform: translateX(-50%) rotate(0deg); }
+      60% { transform: translateX(-50%) rotate(-60deg); }
+      100% { transform: translateX(-50%) rotate(0deg); }
+    }
+    .ball {
+      position: absolute;
+      width: 25px;
+      height: 25px;
+      background: radial-gradient(circle at 30% 30%, #FF4444, #8B0000);
+      border-radius: 50%;
+      top: 10%;
+      left: 50%;
+      transform: translateX(-50%);
+      opacity: 0;
+      z-index: 8;
+    }
+    .crack-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: black;
+      background-image: url('https://www.shutterstock.com/shutterstock/videos/1110570551/thumb/2.jpg?ip=x480');
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1s ease-in-out;
+      z-index: 1000;
+    }
+    .quote {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: white;
+      font-size: 32px;
+      font-weight: bold;
+      text-shadow: 2px 2px 8px black;
+      opacity: 0;
+      transition: opacity 1s ease-in-out;
+      z-index: 1001;
+      background: rgba(0, 0, 0, 0.8);
+      padding: 20px 30px;
+      border-radius: 10px;
+      text-align: center;
+      max-width: 80%;
+    }
+    .controls {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+    }
+    button {
+      padding: 15px 30px;
+      font-size: 18px;
+      font-weight: bold;
+      background: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      margin: 0 10px;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .score {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      color: white;
+      font-size: 24px;
+      font-weight: bold;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
+      background: rgba(0,0,0,0.4);
+      padding: 10px 20px;
+      border-radius: 10px;
+      z-index: 25;
+    }
+    
+    /* Mobile optimizations */
+    @media (max-width: 768px) {
+      .bowler, .batsman {
+        font-size: 60px;
+      }
+      .batsman {
+        font-size: 50px;
+        bottom: 20%;
+      }
+      .bowler {
+        top: 15%;
+        font-size: 50px;
+      }
+      button {
+        padding: 12px 20px;
+        font-size: 16px;
+        margin: 0 8px;
+      }
+      .controls {
+        top: 10px;
+      }
+      .score {
+        font-size: 20px;
+        padding: 8px 15px;
+        top: 10px;
+        right: 10px;
+      }
+      .quote {
+        font-size: 20px;
+        padding: 20px 25px;
+        max-width: 85%;
+      }
+      .ball {
+        width: 20px;
+        height: 20px;
+      }
+      .pitch {
+        background-size: cover;
+        background-position: center;
+      }
+    }
+    
+    /* Extra small mobile devices */
+    @media (max-width: 480px) {
+      .bowler, .batsman {
+        font-size: 50px;
+      }
+      .batsman {
+        font-size: 45px;
+        bottom: 25%;
+      }
+      .bowler {
+        top: 20%;
+        font-size: 45px;
+      }
+      button {
+        padding: 10px 16px;
+        font-size: 14px;
+        margin: 0 5px;
+      }
+      .score {
+        font-size: 18px;
+        padding: 6px 12px;
+      }
+      .quote {
+        font-size: 18px;
+        padding: 15px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="pitch">
+    <div class="bowler" id="bowler">🧍‍♂️</div>
+    <div class="batsman" id="batsman" onclick="hitBall()">🏏</div>
+    <div class="ball" id="ball"></div>
+    <div class="controls">
+      <button onclick="startGame()">Bowl</button>
+      <button onclick="resetGame()">New Game</button>
+    </div>
+    <div class="score">Score: <span id="scoreValue">0</span></div>
+    <div class="crack-screen" id="crack"></div>
+    <div class="quote" id="quote">That front-foot drive cracked the screen just like you’ll crack all the records in life too! Lass go!!</div>
+  </div>
+
+  <script>
+    let score = 0;
+    let gameState = 'ready';
+
+    // Add touch event handlers for mobile
+    document.addEventListener('DOMContentLoaded', function() {
+      const batsman = document.getElementById('batsman');
+      
+      // Prevent default touch behaviors
+      batsman.addEventListener('touchstart', function(e) {
+        e.preventDefault();
+      }, { passive: false });
+      
+      batsman.addEventListener('touchend', function(e) {
+        e.preventDefault();
+        hitBall();
+      }, { passive: false });
+      
+      // Prevent zoom on double tap
+      let lastTouchEnd = 0;
+      document.addEventListener('touchend', function(event) {
+        const now = (new Date()).getTime();
+        if (now - lastTouchEnd <= 300) {
+          event.preventDefault();
+        }
+        lastTouchEnd = now;
+      }, false);
+    });
+
+    function startGame() {
+      if (gameState !== 'ready') return;
+      gameState = 'bowling';
+      const ball = document.getElementById('ball');
+      const batsman = document.getElementById('batsman');
+      batsman.classList.remove('swing');
+      ball.style.top = '10%';
+      ball.style.left = '50%';
+      ball.style.opacity = '1';
+      ball.style.transition = 'top 2s linear';
+      setTimeout(() => {
+        ball.style.top = '75%';
+        gameState = 'batting';
+      }, 50);
+      setTimeout(() => {
+        if (gameState === 'batting') {
+          // Missed! No bat swing, just reset
+          resetRound();
+        }
+      }, 2500);
+    }
+
+    function hitBall() {
+      if (gameState !== 'batting') return;
+      gameState = 'celebrating';
+      const ball = document.getElementById('ball');
+      const crack = document.getElementById('crack');
+      const quote = document.getElementById('quote');
+      const batsman = document.getElementById('batsman');
+      batsman.classList.add('swing');
+      ball.style.transition = 'all 1s ease-out';
+      ball.style.transform = 'scale(10)';
+      ball.style.top = '40%';
+      ball.style.opacity = '0';
+      setTimeout(() => {
+        crack.style.opacity = '1';
+        setTimeout(() => {
+          quote.style.opacity = '1';
+          score += 6;
+          document.getElementById('scoreValue').textContent = score;
+        }, 1000);
+        setTimeout(() => {
+          batsman.classList.remove('swing');
+          resetRound();
+        }, 5000);
+      }, 1500);
+    }
+
+    function resetRound() {
+      gameState = 'ready';
+      const ball = document.getElementById('ball');
+      const crack = document.getElementById('crack');
+      const quote = document.getElementById('quote');
+
+      ball.style.transition = 'none';
+      ball.style.top = '10%';
+      ball.style.opacity = '0';
+      ball.style.transform = 'scale(1)';
+
+      crack.style.opacity = '0';
+      quote.style.opacity = '0';
+    }
+
+    function resetGame() {
+      score = 0;
+      document.getElementById('scoreValue').textContent = score;
+      resetRound();
+    }
+  </script>
+</body>
+</html>
